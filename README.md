@@ -36,3 +36,14 @@ The controller estimates wheel speed using a **100 mm wheel diameter** and **4,6
 | Direction 1 / 2 | D7 / D8 | D10 / D11 |
 
 Check that the board supports external interrupts on D2 and D3 and PWM on D6 and D9. The pin map and geometry reflect the original firmware. The host application and motor driver wiring are outside this repository.
+
+## Run the desktop checks
+
+From the repository root, run either command independently.
+
+| Command | What it checks |
+| --- | --- |
+| `sh tests/run.sh` | All three sketches with a C++11 compiler. Checks wheel targets, odometry, PWM output, encoder reporting at 50 ms and timer rollover. |
+| `node tests/demo.cjs` | The offline demo with Node.js 18 or newer. Checks motion presets, playback and CSV output. |
+
+The tests simulate Arduino inputs and browser controls. Board compilation, serial timing on real hardware and physical motor behaviour still need separate checks.

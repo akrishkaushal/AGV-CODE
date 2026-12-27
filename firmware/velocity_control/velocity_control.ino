@@ -1,3 +1,6 @@
+// Closed-loop drive. The last wheel targets persist if serial traffic stops.
+// See the repository README before connecting a motor driver.
+
 #include <Arduino.h>
 
 /**
@@ -8,11 +11,11 @@ class WheelController {
 private:
     uint8_t pinA, pinB, pinPwm, pinDir1, pinDir2;
     float cpr, circumference;
-    
+
     // PID Parameters
     float kp, ki, kd;
     float eIntegral = 0.0, ePrev = 0.0;
-    
+
     // Tracking variables
     volatile long count = 0;
     long prevCount = 0;
@@ -21,9 +24,9 @@ private:
     bool reverseDirection = false;
 
 public:
-    WheelController(uint8_t pA, uint8_t pB, uint8_t pPwm, uint8_t pDir1, uint8_t pDir2, 
+    WheelController(uint8_t pA, uint8_t pB, uint8_t pPwm, uint8_t pDir1, uint8_t pDir2,
                     float countsPerRev, float wheelDiam, bool reverse = false)
-        : pinA(pA), pinB(pB), pinPwm(pPwm), pinDir1(pDir1), pinDir2(pDir2), 
+        : pinA(pA), pinB(pB), pinPwm(pPwm), pinDir1(pDir1), pinDir2(pDir2),
           cpr(countsPerRev), reverseDirection(reverse) {
         circumference = PI * wheelDiam;
     }
@@ -75,10 +78,10 @@ public:
         // PID Math
         float error = targetVelocity - currentVelocity;
         eIntegral += error * dt;
-        
+
         // Anti-windup protection (clamp integral term)
-        eIntegral = constrain(eIntegral, -50.0, 50.0); 
-        
+        eIntegral = constrain(eIntegral, -50.0, 50.0);
+
         float errorDeriv = (error - ePrev) / dt;
         float pidOutput = (kp * error) + (ki * eIntegral) + (kd * errorDeriv);
         ePrev = error;
@@ -140,7 +143,7 @@ public:
 };
 
 // --- Hardware and Configuration Definitions ---
-const float GEAR_RATIO_CPR = 4680.0; // 2X decoding calculation 
+const float GEAR_RATIO_CPR = 4680.0; // 2X decoding calculation
 const float WHEEL_DIAMETER = 0.1;    // meters
 const float WHEEL_BASE = 0.24;       // meters
 
@@ -154,7 +157,7 @@ void leftEncoderISR()  { leftWheel.handleInterrupt(); }
 void rightEncoderISR() { rightWheel.handleInterrupt(); }
 
 unsigned long previousTime = 0;
-const float LOOP_TIME_SEC = 0.2; // 200ms execution step
+const float LOOP_TIME_SEC = 0.2; // 200 ms minimum interval
 
 void setup() {
     Serial.begin(115200);
@@ -162,7 +165,7 @@ void setup() {
     leftWheel.init();
     rightWheel.init();
 
-    // Tune your PID gains here
+    // PID gains for this sketch (Kp, Ki, Kd)
     leftWheel.setPIDGains(150.0, 40.0, 5.0);
     rightWheel.setPIDGains(150.0, 40.0, 5.0);
 
@@ -177,14 +180,14 @@ void loop() {
     if (Serial.available() > 0) {
         float cmdV = Serial.parseFloat();
         float cmdOmega = Serial.parseFloat();
-        
+
         // Clear buffer line
         while(Serial.available() > 0) Serial.read();
 
         // Calculate and apply individual wheel speeds
         float targetVL, targetVR;
         robot.inverseKinematics(cmdV, cmdOmega, targetVL, targetVR);
-        
+
         leftWheel.setTargetVelocity(targetVL);
         rightWheel.setTargetVelocity(targetVR);
     }
@@ -201,8 +204,7 @@ void loop() {
         rightWheel.update(dt);
         robot.forwardKinematics(leftWheel.getVelocity(), rightWheel.getVelocity(), dt);
 
-       
-       // 3. Send Feedback to Raspberry Pi (X, Y, Theta, Real_V, Real_Omega)
+        // 3. CSV feedback in m, m, rad, m/s, m/s: x, y, heading, left, right.
         Serial.print(robot.getX(), 3);        Serial.print(",");
         Serial.print(robot.getY(), 3);        Serial.print(",");
         Serial.print(robot.getTheta(), 3);    Serial.print(",");

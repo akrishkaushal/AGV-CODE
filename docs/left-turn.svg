@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 510" role="img" aria-label="Ideal wheel paths and robot pose at 3.0 seconds">
+    <rect width="1140" height="510" fill="#0d1d28"/>
+  <g transform="translate(460 0)"><defs><pattern id="grid" x="252.98" y="378.28" width="58.01" height="58.01" patternUnits="userSpaceOnUse">
+      <path d="M58.01 0 H0 V58.01" fill="none" stroke="#28404f" stroke-width="1.3"/></pattern></defs>
+    <rect width="680" height="510" fill="#0d1d28"/>
+    <rect x="18" y="56" width="644" height="398" fill="url(#grid)"/>
+    <g fill="#c7d8e2" font-family="monospace" font-size="15">
+      <text x="28" y="34" letter-spacing="2">TOP VIEW</text>
+      <text x="652" y="34" text-anchor="end">t = 3.0 s</text>
+      <text x="28" y="487" fill="#74f2cf">● Left</text>
+      <text x="130" y="487" fill="#ffb36a">● Right</text>
+      <text x="240" y="487">● Centre</text>
+      <text x="652" y="487" text-anchor="end">Grid 0.2 m</text>
+    </g>
+    <g stroke-width="3.3" fill="none" stroke-linejoin="round" stroke-linecap="round"><polyline points="252.98,343.48 266.89,342.78 280.66,340.70 294.15,337.25 307.23,332.48 319.77,326.42 331.64,319.14 342.72,310.72 352.91,301.23 362.10,290.77 370.20,279.44 377.13,267.36 382.82,254.65 387.21,241.44 390.26,227.85 391.94,214.03 392.23,200.10 391.12,186.22 388.64,172.52 384.80,159.14 379.65,146.20" stroke="#74f2cf" opacity=".23" stroke-dasharray="5 6"/><polyline points="252.98,343.48 266.89,342.78 280.66,340.70 294.15,337.25 307.23,332.48 319.77,326.42 331.64,319.14 342.72,310.72 352.91,301.23 362.10,290.77 370.20,279.44 377.13,267.36 382.82,254.65 387.21,241.44 390.26,227.85 391.94,214.03" stroke="#74f2cf"/><polyline points="252.98,413.09 273.84,412.05 294.49,408.93 314.72,403.76 334.34,396.60 353.14,387.52 370.95,376.60 387.57,363.96 402.85,349.73 416.63,334.04 428.78,317.05 439.17,298.94 447.70,279.88 454.29,260.06 458.86,239.68 461.38,218.95 461.81,198.07 460.16,177.25 456.44,156.70 450.68,136.63 442.95,117.23" stroke="#ffb36a" opacity=".23" stroke-dasharray="5 6"/><polyline points="252.98,413.09 273.84,412.05 294.49,408.93 314.72,403.76 334.34,396.60 353.14,387.52 370.95,376.60 387.57,363.96 402.85,349.73 416.63,334.04 428.78,317.05 439.17,298.94 447.70,279.88 454.29,260.06 458.86,239.68 461.38,218.95" stroke="#ffb36a"/></g>
+    <g fill="#e5f1fa"><circle cx="252.98" cy="378.28" r="3" opacity="1"/><circle cx="270.36" cy="377.41" r="3" opacity="1"/><circle cx="287.57" cy="374.81" r="3" opacity="1"/><circle cx="304.43" cy="370.51" r="3" opacity="1"/><circle cx="320.78" cy="364.54" r="3" opacity="1"/><circle cx="336.45" cy="356.97" r="3" opacity="1"/><circle cx="351.29" cy="347.87" r="3" opacity="1"/><circle cx="365.15" cy="337.34" r="3" opacity="1"/><circle cx="377.88" cy="325.48" r="3" opacity="1"/><circle cx="389.37" cy="312.40" r="3" opacity="1"/><circle cx="399.49" cy="298.25" r="3" opacity="1"/><circle cx="408.15" cy="283.15" r="3" opacity="1"/><circle cx="415.26" cy="267.26" r="3" opacity="1"/><circle cx="420.75" cy="250.75" r="3" opacity="1"/><circle cx="424.56" cy="233.77" r="3" opacity="1"/><circle cx="426.66" cy="216.49" r="3" opacity="1"/><circle cx="427.02" cy="199.09" r="3" opacity="0.23"/><circle cx="425.64" cy="181.74" r="3" opacity="0.23"/><circle cx="422.54" cy="164.61" r="3" opacity="0.23"/><circle cx="417.74" cy="147.88" r="3" opacity="0.23"/><circle cx="411.30" cy="131.72" r="3" opacity="0.23"/></g>
+    <circle cx="252.98" cy="378.28" r="7" fill="#0d1d28" stroke="white" stroke-width="2"/>
+    <g transform="translate(426.66 216.49) rotate(-85.94) scale(2.9007)">
+      <path d="M-9 -9 H6 L12 -5 V5 L6 9 H-9 Z" stroke="#eaf5fd" stroke-width=".62" fill="#253f51"/>
+      <path d="M0 -12 V12" stroke="#99acba" stroke-width=".7"/>
+      <path d="M-6 -4 L7 0 L-6 4 L-3 0 Z" fill="white"/><g transform="translate(0 -12)"><rect x="-5" y="-1.9" width="10" height="3.8" rx=".8" fill="#10222c" stroke="#74f2cf" stroke-width=".7"/><path d="M-3 -1v2 M-1 -1v2 M1 -1v2 M3 -1v2" stroke="#74f2cf" stroke-width=".55"/></g><g transform="translate(0 12)"><rect x="-5" y="-1.9" width="10" height="3.8" rx=".8" fill="#10222c" stroke="#ffb36a" stroke-width=".7"/><path d="M-3 -1v2 M-1 -1v2 M1 -1v2 M3 -1v2" stroke="#ffb36a" stroke-width=".55"/></g>
+    </g></g>
+  <path d="M459 32V478" stroke="#304553"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f1f6fa">
+    <text x="40" y="51" font-family="monospace" font-size="16" letter-spacing="2" fill="#74f2cf">AGV  /  SIMULATION</text>
+    <text x="37" y="119" font-size="46" font-weight="bold" letter-spacing="-1.5">Left turn</text>
+    <text x="40" y="160" font-size="21" fill="#c7d8e2">0.30 m/s forward · 0.50 rad/s yaw</text>
+    <path d="M40 195H416 M40 374H416" stroke="#304553"/>
+    <g font-size="17" font-family="monospace" fill="#c7d8e2">
+      <text x="40" y="232">WHEEL TARGETS</text>
+      <text x="40" y="411">POSE AT 3.0 s</text>
+    </g>
+    <g font-size="21">
+      <text x="40" y="280" fill="#74f2cf">Left</text>
+      <text x="40" y="337" fill="#ffb36a">Right</text>
+      <text x="40" y="456">x  0.599 m</text><text x="184" y="456">y  0.558 m</text><text x="328" y="456">θ  85.9°</text>
+    </g>
+    <g stroke-width="8" stroke-linecap="round">
+      <path d="M121 273h130 M121 330h130" stroke="#28404f"/>
+      <path d="M121 273h86.67" stroke="#74f2cf"/>
+      <path d="M121 330h130" stroke="#ffb36a"/>
+    </g>
+    <g font-family="monospace" font-size="23" text-anchor="end">
+      <text x="416" y="280">0.240 m/s</text>
+      <text x="416" y="337">0.360 m/s</text>
+    </g>
+  </g>
+</svg>

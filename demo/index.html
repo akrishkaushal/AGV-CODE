@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Differential drive · AGV motion study</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#74f2cf;--orange:#ffb36a;--line:#304453;--soft:#b4c8d7}
+body{margin:0;background:#071219;color:#f1f6fa;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1140px;margin:0 auto;padding:36px 24px}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:26px}
+h1{font-size:clamp(25px,4vw,40px);margin:3px 0 0;letter-spacing:-.04em;font-weight:620}
+small,output,.metric b{font-family:ui-monospace,monospace}
+small{font-size:12px;letter-spacing:.12em;color:var(--mint)}
+button{color:inherit;font:inherit;font-size:14px;font-weight:550;border-radius:9px;background:#132532;border:1px solid var(--line);padding:10px 15px;cursor:pointer}
+button:hover{border-color:var(--mint)}
+button[aria-pressed=true],#play{color:#04251c;background:var(--mint);border-color:var(--mint)}
+section{display:grid;grid-template-columns:1.6fr 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0d1d28}
+#plot{align-self:center}
+svg{display:block;width:100%;height:auto}
+aside{padding:26px;border-left:1px solid var(--line)}
+.row{font-weight:550;margin-bottom:8px;font-size:15px}
+output{font-weight:500;font-size:15px}
+input{width:100%;accent-color:var(--mint);margin:4px 0 24px;cursor:pointer}
+#time{margin:0 0 16px}
+.metrics{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:18px 0;margin-bottom:20px}
+.metric{display:grid;gap:3px;font-size:13px;color:var(--soft)}
+.metric b{font-size:clamp(16px,2.1vw,23px);font-weight:500}
+#l{color:var(--mint)}#r{color:var(--orange)}
+p,footer{font-size:14px;color:var(--soft);margin:16px 0 0}
+nav{justify-content:flex-start;gap:7px}
+#play{min-width:92px}
+@media(max-width:830px){section{grid-template-columns:1fr}aside{border:0;border-top:1px solid var(--line);padding:18px}main{max-width:670px;padding:20px 12px}header{margin-bottom:16px}button{padding:9px 11px}.metric b{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>AGV / KINEMATICS</small><h1>Differential drive</h1></div>
+  <nav aria-label="Motion presets">
+    <button data-v=".30" data-w="0">Straight</button>
+    <button data-v=".30" data-w=".50">Left arc</button>
+    <button data-v=".30" data-w="-.50">Right arc</button>
+    <button data-v="0" data-w="1">Pivot</button>
+  </nav>
+</header>
+<section>
+  <div id="plot"></div>
+  <aside>
+    <label class="row" for="speed">Forward speed <output id="v"></output></label>
+    <input id="speed" type="range" min="-.50" max=".50" step=".01" value=".30">
+    <label class="row" for="yaw">Yaw rate <output id="w"></output></label>
+    <input id="yaw" type="range" min="-1.5" max="1.5" step=".05" value=".50">
+    <div class="metrics">
+      <span class="metric">Left wheel target<b id="l"></b></span>
+      <span class="metric">Right wheel target<b id="r"></b></span>
+      <span class="metric">Position x<b id="x"></b></span>
+      <span class="metric">Position y<b id="y"></b></span>
+      <span class="metric">Heading<b id="theta"></b></span>
+      <span class="metric">Turn radius<b id="radius"></b></span>
+    </div>
+    <label class="row" for="time">Time <output id="t"></output></label>
+    <input id="time" type="range" min="0" max="4" step=".2" value="3">
+    <nav aria-label="Playback">
+      <button id="play">Play</button><button id="reset">Reset</button><button id="csv">Export CSV</button>
+    </nav>
+    <p>Each dot marks a 200 ms step. The faded path shows the rest of the four-second run.</p>
+  </aside>
+</section>
+<footer><span>Ideal simulation · 240 mm track · no hardware connection</span><span>Positive yaw turns left. The view fits the full path.</span></footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const track = 0.24, dt = 0.2, steps = 20;
+const presets = document.querySelectorAll('[data-v]');
+const num = (x,n=2) => (Math.abs(x)<0.5*10**-n?0:x).toFixed(n);
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+// Assume the wheels track their targets exactly. Use the firmware's midpoint rule.
+function run(v,w) {
+  const left=v-w*track/2, right=v+w*track/2;
+  const path=[{x:0,y:0,a:0}];
+  for(let i=0;i<steps;i++){
+    const {x,y,a}=path[i], mid=a+w*dt/2;
+    path.push({x:x+v*dt*Math.cos(mid), y:y+v*dt*Math.sin(mid), a:wrap(a+w*dt)});
+  }
+  return {path,left,right};
+}
+function wheelPoint(p,d){
+  return [p.x-d*Math.sin(p.a), p.y+d*Math.cos(p.a)];
+}
+function plot(path,index){
+  const coord=key=>path.map(p=>p[key]);
+  const range=key=>[Math.min(...coord(key)),Math.max(...coord(key))];
+  const [xmin,xmax]=range('x'),[ymin,ymax]=range('y');
+  const scale=Math.min(604/(xmax-xmin+.46),380/(ymax-ymin+.46),760);
+  const X=x=>340+scale*(x-(xmin+xmax)/2);
+  const Y=y=>255-scale*(y-(ymin+ymax)/2);
+  const pitch=scale*(scale > 460 ? 0.1 : 0.2);
+  const points=(list,d)=>list.map(p=>{
+    const [x,y]=wheelPoint(p,d);
+    return num(X(x))+','+num(Y(y));
+  }).join(' ');
+  const p=path[index];
+  const tracks=[['#74f2cf',track/2],['#ffb36a',-track/2]].map(([color,d])=>
+    '<polyline points="'+points(path,d)+'" stroke="'+color+'" opacity=".23" stroke-dasharray="5 6"/>'+
+    '<polyline points="'+points(path.slice(0,index+1),d)+'" stroke="'+color+'"/>'
+  ).join('');
+  const dots=path.map((q,i)=>'<circle cx="'+num(X(q.x))+'" cy="'+num(Y(q.y))+'" r="3" opacity="'+(i<=index?1:.23)+'"/>').join('');
+  const wheels=[[-12,'#74f2cf'],[12,'#ffb36a']].map(([y,c])=>
+    '<g transform="translate(0 '+y+')"><rect x="-5" y="-1.9" width="10" height="3.8" rx=".8" fill="#10222c" stroke="'+c+'" stroke-width=".7"/>'+
+    '<path d="M-3 -1v2 M-1 -1v2 M1 -1v2 M3 -1v2" stroke="'+c+'" stroke-width=".55"/></g>'
+  ).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 510" role="img" aria-label="Ideal wheel paths and robot pose at ${num(index*dt,1)} seconds">
+    <defs><pattern id="grid" x="${num(X(0))}" y="${num(Y(0))}" width="${num(pitch)}" height="${num(pitch)}" patternUnits="userSpaceOnUse">
+      <path d="M${num(pitch)} 0 H0 V${num(pitch)}" fill="none" stroke="#28404f" stroke-width="1.3"/></pattern></defs>
+    <rect width="680" height="510" fill="#0d1d28"/>
+    <rect x="18" y="56" width="644" height="398" fill="url(#grid)"/>
+    <g fill="#c7d8e2" font-family="monospace" font-size="15">
+      <text x="28" y="34" letter-spacing="2">TOP VIEW</text>
+      <text x="652" y="34" text-anchor="end">t = ${num(index*dt,1)} s</text>
+      <text x="28" y="487" fill="#74f2cf">● Left</text>
+      <text x="130" y="487" fill="#ffb36a">● Right</text>
+      <text x="240" y="487">● Centre</text>
+      <text x="652" y="487" text-anchor="end">Grid ${scale>460?'0.1':'0.2'} m</text>
+    </g>
+    <g stroke-width="3.3" fill="none" stroke-linejoin="round" stroke-linecap="round">${tracks}</g>
+    <g fill="#e5f1fa">${dots}</g>
+    <circle cx="${num(X(0))}" cy="${num(Y(0))}" r="7" fill="#0d1d28" stroke="white" stroke-width="2"/>
+    <g transform="translate(${num(X(p.x))} ${num(Y(p.y))}) rotate(${num(-p.a*180/Math.PI)}) scale(${num(scale/100,4)})">
+      <path d="M-9 -9 H6 L12 -5 V5 L6 9 H-9 Z" stroke="#eaf5fd" stroke-width=".62" fill="#253f51"/>
+      <path d="M0 -12 V12" stroke="#99acba" stroke-width=".7"/>
+      <path d="M-6 -4 L7 0 L-6 4 L-3 0 Z" fill="white"/>${wheels}
+    </g></svg>`;
+}
+function render(){
+  const v=+el('speed').value, w=+el('yaw').value, i=Math.round(+el('time').value/dt);
+  const {path,left,right}=run(v,w), p=path[i];
+  const fields={v:num(v)+' m/s',w:num(w)+' rad/s',l:num(left,3)+' m/s',r:num(right,3)+' m/s',
+    x:num(p.x,3)+' m',y:num(p.y,3)+' m',theta:num(p.a*180/Math.PI,1)+'°',
+    radius:w?num(Math.abs(v/w))+' m':(v?'Straight':'Stopped'),t:num(i*dt,1)+' s'};
+  for(const [id,value] of Object.entries(fields)) el(id).textContent=value;
+  for(const b of presets) b.setAttribute('aria-pressed',String(+b.dataset.v===v && +b.dataset.w===w));
+  el('plot').innerHTML=plot(path,i);
+}
+let timer=null;
+function stop(){
+  clearInterval(timer);timer=null;el('play').textContent='Play';
+}
+for(const b of presets) b.onclick=()=>{
+  stop();el('speed').value=b.dataset.v;el('yaw').value=b.dataset.w;el('time').value=3;render();
+};
+for(const input of document.querySelectorAll('input')) input.oninput=()=>{stop();render()};
+el('reset').onclick=()=>{stop();el('time').value=0;render()};
+el('play').onclick=()=>{
+  if(timer!==null){stop();return}
+  if(+el('time').value>=4) el('time').value=0;
+  el('play').textContent='Pause';render();
+  timer=setInterval(()=>{
+    el('time').value=num(+el('time').value+dt,1);
+    render();if(+el('time').value>=4) stop();
+  },200);
+};
+el('csv').onclick=()=>{
+  const {path,left,right}=run(+el('speed').value,+el('yaw').value);
+  const rows=path.map((p,i)=>[dt*i,p.x,p.y,p.a,left,right].map(x=>num(x,6)).join(','));
+  const csv=['time_s,x_m,y_m,heading_rad,left_target_mps,right_target_mps',...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='simulated-drive.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+</script>
+</body>
+</html>

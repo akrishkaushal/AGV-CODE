@@ -1,17 +1,20 @@
+// Open-loop drive. PWM outputs persist if serial traffic stops.
+// See the repository README before connecting a motor driver.
+
 #include <Arduino.h>
 
 // --- Pin Allocations ---
 // Left Side (Driver Outputs 1 & 2)
-const uint8_t LEFT_A = 2;    
-const uint8_t LEFT_B = 4;    
-const uint8_t LEFT_PWM = 6;  
-const uint8_t LEFT_DIR1 = 7; 
-const uint8_t LEFT_DIR2 = 8; 
+const uint8_t LEFT_A = 2;
+const uint8_t LEFT_B = 4;
+const uint8_t LEFT_PWM = 6;
+const uint8_t LEFT_DIR1 = 7;
+const uint8_t LEFT_DIR2 = 8;
 
 // Right Side (Driver Outputs 3 & 4)
-const uint8_t RIGHT_A = 3;    
-const uint8_t RIGHT_B = 5;    
-const uint8_t RIGHT_PWM = 9;  
+const uint8_t RIGHT_A = 3;
+const uint8_t RIGHT_B = 5;
+const uint8_t RIGHT_PWM = 9;
 const uint8_t RIGHT_DIR1 = 10;
 const uint8_t RIGHT_DIR2 = 11;
 
@@ -20,17 +23,17 @@ volatile long leftEncoderCount = 0;
 volatile long rightEncoderCount = 0;
 
 unsigned long previousTime = 0;
-const float LOOP_TIME_SEC = 0.05; // Fast 50ms (20Hz) update rate for the Pi
+const float LOOP_TIME_SEC = 0.05; // 50 ms minimum interval (nominal 20 Hz)
 
 // --- Interrupt Service Routines ---
 void leftEncoderISR() {
-    if (digitalRead(LEFT_A) == digitalRead(LEFT_B)) { leftEncoderCount--; } 
+    if (digitalRead(LEFT_A) == digitalRead(LEFT_B)) { leftEncoderCount--; }
     else { leftEncoderCount++; }
 }
 
 void rightEncoderISR() {
     // Mirror-inverted logic so forward movement gives positive counts on both sides
-    if (digitalRead(RIGHT_A) == digitalRead(RIGHT_B)) { rightEncoderCount++; } 
+    if (digitalRead(RIGHT_A) == digitalRead(RIGHT_B)) { rightEncoderCount++; }
     else { rightEncoderCount--; }
 }
 
@@ -64,7 +67,7 @@ void loop() {
     if (Serial.available() > 0) {
         int cmdLeftPWM = Serial.parseInt();
         int cmdRightPWM = Serial.parseInt();
-        
+
         // Flush remaining buffer characters
         while(Serial.available() > 0) Serial.read();
 

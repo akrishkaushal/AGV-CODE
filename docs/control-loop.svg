@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 440" role="img" aria-labelledby="title desc">
+  <title id="title">Velocity control and odometry</title>
+  <desc id="desc">A host sends speed and yaw rate. Inverse kinematics gives two targets. Two PID controllers drive the motors. Encoder speed feeds the controllers and the odometry estimator, which sends pose and wheel speeds back to the host.</desc>
+  <defs>
+    <marker id="arrow" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 0 8 4 0 8Z" fill="#74f2cf"/></marker>
+    <marker id="feedback" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 0 8 4 0 8Z" fill="#ffb36a"/></marker>
+  </defs>
+  <rect width="1140" height="440" fill="#0d1d28"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f1f6fa" text-anchor="middle">
+    <g font-family="monospace" font-size="17" letter-spacing="2">
+      <text x="40" y="43" text-anchor="start" fill="#74f2cf">01 / VELOCITY CONTROL</text>
+      <text x="1100" y="43" text-anchor="end" fill="#ffb36a">02 / ENCODER FEEDBACK</text>
+    </g>
+    <g fill="#142c3b" stroke="#426075" stroke-width="1.5">
+      <rect x="38" y="106" width="170" height="92" rx="12"/>
+      <rect x="303" y="106" width="202" height="92" rx="12"/>
+      <rect x="608" y="106" width="195" height="92" rx="12"/>
+      <rect x="897" y="106" width="205" height="92" rx="12"/>
+      <rect x="897" y="300" width="205" height="92" rx="12"/>
+      <rect x="303" y="300" width="202" height="92" rx="12"/>
+    </g>
+    <g font-size="21" font-weight="bold">
+      <text x="123" y="145">Host</text><text x="404" y="145">Kinematics</text>
+      <text x="705" y="145">Wheel PID</text><text x="999" y="145">Drive</text>
+      <text x="999" y="339">Encoders</text><text x="404" y="339">Odometry</text>
+    </g>
+    <g font-size="18" fill="#c7d8e2">
+      <text x="123" y="176">Serial link</text><text x="404" y="176">Wheel targets</text>
+      <text x="705" y="176">Left and right</text><text x="999" y="176">Driver + motors</text>
+      <text x="999" y="370">Ticks to speed</text><text x="404" y="370">Midpoint step</text>
+    </g>
+    <g fill="none" stroke-width="2.5">
+      <path d="M803 152H892" stroke="#74f2cf" marker-end="url(#arrow)" stroke-linejoin="round" marker-mid="none"/>
+      <path d="M208 152H298" stroke="#74f2cf" marker-end="url(#arrow)"/>
+      <path d="M505 152H603" stroke="#74f2cf" marker-end="url(#arrow)"/>
+      <path d="M999 198V295" stroke="#ffb36a" marker-end="url(#feedback)"/>
+      <path d="M897 346H510" stroke="#ffb36a" marker-end="url(#feedback)"/>
+      <path d="M705 346V203" stroke="#ffb36a" marker-end="url(#feedback)"/>
+      <path d="M303 346H123V203" stroke="#ffb36a" marker-end="url(#feedback)"/>
+    </g>
+    <circle cx="705" cy="346" r="5" fill="#ffb36a"/>
+    <g font-size="17" font-family="monospace">
+      <g fill="#74f2cf"><text x="254" y="137">v, ω</text><text x="556" y="137">L*, R*</text><text x="850" y="137">PWM</text></g>
+      <g fill="#ffb36a"><text x="216" y="319">Pose + speeds</text><text x="704" y="383">Measured wheel speeds</text>
+        <text x="1013" y="254" text-anchor="start">Rotation</text></g>
+    </g>
+  </g>
+</svg>

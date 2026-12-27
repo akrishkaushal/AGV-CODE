@@ -23,7 +23,7 @@ volatile long leftEncoderCount = 0;
 volatile long rightEncoderCount = 0;
 
 unsigned long previousTime = 0;
-const float LOOP_TIME_SEC = 0.05; // 50 ms minimum interval (nominal 20 Hz)
+constexpr unsigned long REPORT_INTERVAL_MS = 50UL;  // Nominal 20 Hz
 
 // --- Interrupt Service Routines ---
 void leftEncoderISR() {
@@ -94,7 +94,7 @@ void loop() {
 
     // 2. Continuous State Feedback Loop (Send counts to Pi)
     unsigned long currentTime = millis();
-    if ((currentTime - previousTime) >= (LOOP_TIME_SEC * 1000.0)) {
+    if ((currentTime - previousTime) >= REPORT_INTERVAL_MS) {
         previousTime = currentTime;
 
         long currentLeft;
